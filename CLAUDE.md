@@ -11,7 +11,9 @@ die vorhandene), ein Modul `:app`. Kommunikation mit dem Nutzer auf **Deutsch**.
 - Ablauf: Code ändern → auf `main` pushen → `.github/workflows/build.yml` baut `assembleRelease` (JDK 25, weil
   `gradle/gradle-daemon-jvm.properties` das für Gradle verlangt) und veröffentlicht Release `v1.1.<Lauf>` mit
   `Blockly.apk` + `version.json`; nur die letzten 5 Releases bleiben; reine `.md`-Änderungen bauen nicht.
-  Protokoll jedes Laufs im Branch `ci-log` (`status.txt`, `build.log`).
+  Protokoll jedes Laufs im Branch `ci-log` (`status.txt`, `build.log`). Fehlen die Secrets, baut der Ablauf
+  unsigniert zur Probe (Fehler im Code werden sichtbar) und veröffentlicht nichts. Neu bauen ohne Codeänderung:
+  Zahl in `.github/rebuild.txt` erhöhen (leere Commits starten wegen des Pfadfilters keinen Bau).
 - versionCode = Minuten seit 1.1.2026 (GitHub und PC gleich gerechnet), versionName auf GitHub „1.1.<Lauf>“,
   am PC „1.1-lokal“.
 - Installieren: Fire TV mit der App „Downloader“ und
