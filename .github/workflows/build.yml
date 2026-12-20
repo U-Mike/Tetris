@@ -52,9 +52,21 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PROPERTIES: ${{ secrets.KEYSTORE_PROPERTIES }}
+          # nur ob vorhanden (true/false) – falls versehentlich unter "Variables" statt "Secrets" angelegt
+          VAR_B64: ${{ vars.KEYSTORE_BASE64 != '' }}
+          VAR_PROPS: ${{ vars.KEYSTORE_PROPERTIES != '' }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PROPERTIES" ]; then
-            echo "Secrets KEYSTORE_BASE64 und/oder KEYSTORE_PROPERTIES fehlen (Repo → Settings → Secrets and variables → Actions)." | tee build.log
+          missing=""
+          [ -z "$KEYSTORE_BASE64" ] && missing="$missing KEYSTORE_BASE64"
+          [ -z "$KEYSTORE_PROPERTIES" ] && missing="$missing KEYSTORE_PROPERTIES"
+          if [ -n "$missing" ]; then
+            {
+              echo "Fehlende Repository-Secrets:$missing"
+              echo "(Repo → Settings → Secrets and variables → Actions → Reiter „Secrets“ → „New repository secret“)"
+              [ "$VAR_B64" = "true" ] && echo "KEYSTORE_BASE64 liegt unter „Variables“ statt unter „Secrets“."
+              [ "$VAR_PROPS" = "true" ] && echo "KEYSTORE_PROPERTIES liegt unter „Variables“ statt unter „Secrets“."
+              true
+            } | tee build.log
             exit 1
           fi
           mkdir -p signing
