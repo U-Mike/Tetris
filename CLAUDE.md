@@ -16,9 +16,19 @@ die vorhandene), ein Modul `:app`. Kommunikation mit dem Nutzer auf **Deutsch**.
   Zahl in `.github/rebuild.txt` erhöhen (leere Commits starten wegen des Pfadfilters keinen Bau).
 - versionCode = Minuten seit 1.1.2026 (GitHub und PC gleich gerechnet), versionName auf GitHub „1.1.<Lauf>“,
   am PC „1.1-lokal“.
-- Installieren: Fire TV mit der App „Downloader“ und
-  `https://github.com/U-Mike/Tetris/releases/latest/download/Blockly.apk`. Eine Update-Funktion im Spiel gibt es
-  (noch) nicht.
+- Erstinstallation (und Versionen ohne Update-Funktion, bis 1.1.5): Fire TV mit der App „Downloader“ und
+  `https://github.com/U-Mike/Tetris/releases/latest/download/Blockly.apk`. Danach kommen Updates über das Spiel.
+- Update-Funktion (seit 20.12.2026, nach dem Vorbild von MyIPTV): `update/AppUpdate.kt` (version.json holen,
+  APK laden, PackageInstaller-Session, `StatusReceiver`, `ReplacedReceiver` öffnet Blockly nach dem Update wieder –
+  auf Android 10+ evtl. vom System verhindert, dann von Hand starten) + `ui/screens/UpdateScreen.kt` (Zustände
+  Suchen/Aktuell/Offline/Angebot/Erlaubnis/Laden mit Balken/Installieren/Fehler, B schließt und bricht ab).
+  Automatisch: `AppViewModel.onAppResumed` (aus `MainActivity.onResume`) prüft höchstens alle 6 h, das Angebot
+  zeigt NUR das Hauptmenü (`MainMenuScreen.update` → `takeUpdateOffer`), nie mitten im Spiel. Von Hand:
+  Einstellungen → „Update“ (zeigt die installierte Version). Android 8+: einmal „Unbekannte Apps installieren“
+  für Blockly erlauben – das Spiel öffnet die Einstellung und macht nach Zurück von selbst weiter
+  (`resumeCount`); Fire OS 6: Entwickleroptionen → Apps unbekannter Herkunft. Netz/Installation laufen in eigenen
+  Threads und schreiben nur @Volatile-Felder, Menü und Texte baut der Spiel-Thread. Berechtigungen INTERNET +
+  REQUEST_INSTALL_PACKAGES (vorher hatte das Spiel gar keinen Netzzugriff).
 
 ## Signatur
 - Eigener Release-Schlüssel `signing/blockduel-release.jks` + `keystore.properties` (Passwörter) – liegen NUR auf

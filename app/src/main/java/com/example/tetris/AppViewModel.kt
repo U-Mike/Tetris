@@ -18,6 +18,7 @@ import com.example.tetris.ui.screens.GameScreen
 import com.example.tetris.ui.screens.MainMenuScreen
 import com.example.tetris.ui.screens.Screen
 import com.example.tetris.ui.screens.SoloSelectScreen
+import com.example.tetris.update.AppUpdate
 
 /**
  * Zentrales ViewModel: hält Einstellungen, Bestenliste, Audio, Controller und den
@@ -39,6 +40,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val backdrop = MenuBackdrop()
     /** Hintergrundbild während des Spiels (aufbereitet und gecacht). */
     val gameBackdrop = com.example.tetris.ui.GameBackdrop(application.resources)
+
+    /** Installierte Version (Einstellungen → Update). */
+    val versionName: String = AppUpdate.installedName(application)
+    /** Zählt jede Rückkehr in die App (UI-Thread schreibt, Spiel-Thread liest) – Update wartet darauf. */
+    @Volatile var resumeCount = 0
+        private set
+    /** Von der automatischen Prüfung gefundene neue Version – das Hauptmenü holt sie ab. */
+    @Volatile private var updateOffer: AppUpdate.Info? = null
+    @Volatile private var updateCheckRunning = false
 
     private val stack = ArrayList<Screen>()
     val top: Screen get() = stack.last()
@@ -277,6 +287,31 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun sfx(s: Sfx) = sound.play(s)
+
+    // ------------------------------------------------------------------ Updates
+
+    /** Vom UI-Thread (onResume): Rückkehr zählen und – höchstens alle 6 h – nach einer neuen Version fragen. */
+    fun onAppResumed() {
+        resumeCount++
+        val app = getApplication<Application>()
+        if (updateCheckRunning || !AppUpdate.checkDue(app)) return
+        updateCheckRunning = true
+        Thread({
+            try {
+                val info = AppUpdate.fetch(app)
+                if (info != null && info.code > AppUpdate.installedCode(app)) updateOffer = info
+            } finally {
+                updateCheckRunning = false
+            }
+        }, "UpdateCheck").apply { isDaemon = true }.start()
+    }
+
+    /** Das Hauptmenü holt ein gefundenes Update genau einmal ab und zeigt das Angebot. */
+    fun takeUpdateOffer(): AppUpdate.Info? {
+        val offer = updateOffer ?: return null
+        updateOffer = null
+        return offer
+    }
 
 
     override fun onCleared() {

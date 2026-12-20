@@ -49,6 +49,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         vm.sound.setMusicActive(true)
+        vm.onAppResumed() // zählt die Rückkehr (Update-Erlaubnis) und sucht ggf. nach Updates
     }
 
     override fun onPause() {

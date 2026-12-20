@@ -58,7 +58,11 @@ class MainMenuScreen(app: AppViewModel) : Screen(app) {
         action("Beenden", description = "Spiel schließen") { app.exitRequested = true },
     ))
 
-    override fun update() = app.backdrop.update()
+    override fun update() {
+        app.backdrop.update()
+        // automatische Update-Prüfung hat eine neue Version gefunden → Angebot zeigen (nur hier, nie im Spiel)
+        app.takeUpdateOffer()?.let { app.push(UpdateScreen(app, it)) }
+    }
 
     override fun onMenu(input: MenuInput, slot: Int, descriptor: String) {
         menu.handle(input)
@@ -176,6 +180,9 @@ class SettingsCategoryScreen(app: AppViewModel) : Screen(app) {
         folder("Duell", "Match-Modus, Zeitlimit, Ziel-Linien") { duelItems() },
         MenuItem(label = { "Daten & Zurücksetzen" }, description = "Bestenliste, Statistiken oder Optionen zurücksetzen",
             onSelect = { app.push(DataScreen(app)) }),
+        MenuItem(label = { "Update" }, value = { "Version " + app.versionName },
+            description = "Nach einer neuen Version suchen und sie installieren",
+            onSelect = { app.push(UpdateScreen(app)) }),
         action("Zurück") { app.pop() },
     ))
 

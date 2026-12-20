@@ -8,6 +8,8 @@ Neueste Version: [Blockly.apk](https://github.com/U-Mike/Tetris/releases/latest/
 Auf dem Fire TV mit der App „Downloader“ und dieser Adresse:
 `https://github.com/U-Mike/Tetris/releases/latest/download/Blockly.apk`
 
+Danach bietet das Spiel neue Versionen selbst an (im Hauptmenü bzw. Einstellungen → Update).
+
 ## Bauen
 Jede Änderung auf `main` baut automatisch eine signierte APK (GitHub Actions) und veröffentlicht sie als neues
 Release. Der Signier-Schlüssel liegt nicht im Repository, sondern in den Repository-Secrets.
