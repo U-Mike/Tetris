@@ -1,0 +1,118 @@
+# Baut bei jeder Änderung auf "main" eine signierte APK und veröffentlicht sie als neuestes Release
+# (Blockly.apk + version.json). Signiert wird mit dem eigenen Release-Schlüssel von Blockly – er liegt NIE im Repo,
+# sondern in zwei Secrets (Repo → Settings → Secrets and variables → Actions):
+#   KEYSTORE_BASE64      signing\blockduel-release.jks vom PC als Base64-Text
+#   KEYSTORE_PROPERTIES  Inhalt von keystore.properties (storePassword, keyAlias, keyPassword; storeFile wird hier gesetzt)
+# So installiert sich jede neue Version als Update über die vorhandene, Rekorde und Einstellungen bleiben.
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        # ausdrücklich bash = mit pipefail: ein Fehler von gradlew bleibt trotz "| tee" ein Fehler
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versionsnummer setzen
+        run: |
+          # Minuten seit 1.1.2026 – gleiche Rechnung wie app/build.gradle.kts, steigt mit jedem Build
+          echo "VERSION_CODE=$(( ( $(date +%s) - 1767225600 ) / 60 ))" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=1.1.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
+      # gradle/gradle-daemon-jvm.properties verlangt JDK 25 für Gradle selbst
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # compileSdk 37: Lizenzen annehmen, damit der Build fehlende SDK-Teile selbst nachladen kann
+      - name: Android-SDK-Lizenzen
+        run: |
+          yes 2>/dev/null | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Signierschlüssel bereitstellen
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PROPERTIES: ${{ secrets.KEYSTORE_PROPERTIES }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PROPERTIES" ]; then
+            echo "Secrets KEYSTORE_BASE64 und/oder KEYSTORE_PROPERTIES fehlen (Repo → Settings → Secrets and variables → Actions)." | tee build.log
+            exit 1
+          fi
+          mkdir -p signing
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n\t ' | base64 -d > signing/release.jks 2>/dev/null \
+            || { echo "KEYSTORE_BASE64 ist kein gültiger Base64-Text." | tee build.log; exit 1; }
+          # Inhalt von keystore.properties übernehmen; der Pfad zum Schlüssel gilt hier (spätere Zeile gewinnt)
+          printf '%s\n' "$KEYSTORE_PROPERTIES" | tr -d '\r' > keystore.properties
+          echo "storeFile=signing/release.jks" >> keystore.properties
+          for key in storePassword keyAlias keyPassword; do
+            grep -Eq "^[[:space:]]*${key}[[:space:]]*[=:]" keystore.properties \
+              || { echo "KEYSTORE_PROPERTIES unvollständig: ${key} fehlt." | tee build.log; exit 1; }
+          done
+
+      - name: APK bauen
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain assembleRelease 2>&1 | tee build.log
+
+      - name: Release-Dateien vorbereiten
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+          cp "$APK" Blockly.apk
+          NOTES=$(git log -1 --pretty=%B)
+          jq -n \
+            --argjson code "$VERSION_CODE" \
+            --arg name "$VERSION_NAME" \
+            --arg apk "https://github.com/${{ github.repository }}/releases/download/v${VERSION_NAME}/Blockly.apk" \
+            --arg notes "$NOTES" \
+            '{versionCode: $code, versionName: $name, apk: $apk, notes: $notes}' > version.json
+          cat version.json
+
+      - name: Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${VERSION_NAME}" Blockly.apk version.json \
+            --title "Blockly ${VERSION_NAME}" \
+            --notes "$(git log -1 --pretty=%B)" \
+            --latest
+          # nur die letzten 5 Releases behalten
+          gh release list --limit 100 --json tagName,createdAt \
+            --jq 'sort_by(.createdAt) | reverse | .[5:][].tagName' \
+            | xargs -r -n1 gh release delete --cleanup-tag -y
+
+      # Protokoll in den Branch "ci-log" – so lässt es sich auch ohne Zugriff auf die Actions-Seite lesen
+      - name: Protokoll sichern
+        if: always()
+        env:
+          STATUS: ${{ job.status }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LOG="$RUNNER_TEMP/ci-log"
+          mkdir -p "$LOG"
+          cp build.log "$LOG/" 2>/dev/null || echo "kein Protokoll" > "$LOG/build.log"
+          cp version.json "$LOG/" 2>/dev/null || true
+          echo "$STATUS · Lauf ${GITHUB_RUN_NUMBER} · ${GITHUB_SHA}" > "$LOG/status.txt"
+          cd "$LOG"
+          git init -q -b ci-log
+          git add -A
+          git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -q -m "Lauf ${GITHUB_RUN_NUMBER}: $STATUS"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-log

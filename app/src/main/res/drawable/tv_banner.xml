@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180 TV-Banner: Schriftzug "BLOCKLY" aus Spielsteinen (3x5-Pixelschrift) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:fillColor="#12121C" android:pathData="M0,0h320v180h-320z" />
+    <!-- dezente fallende Steine -->
+    <path android:fillColor="#2A2A40" android:pathData="M20,16h8v8h-8zM29,16h8v8h-8zM29,25h8v8h-8zM280,140h8v8h-8zM289,140h8v8h-8zM289,149h8v8h-8zM298,149h8v8h-8z" />
+    <!-- B -->
+    <path android:fillColor="#00C8E6" android:pathData="M38,68h8v8h-8zM47,68h8v8h-8zM38,77h8v8h-8zM56,77h8v8h-8zM38,86h8v8h-8zM47,86h8v8h-8zM38,95h8v8h-8zM56,95h8v8h-8zM38,104h8v8h-8zM47,104h8v8h-8z" />
+    <!-- L -->
+    <path android:fillColor="#F0D000" android:pathData="M74,68h8v8h-8zM74,77h8v8h-8zM74,86h8v8h-8zM74,95h8v8h-8zM74,104h8v8h-8zM83,104h8v8h-8zM92,104h8v8h-8z" />
+    <!-- O -->
+    <path android:fillColor="#A000F0" android:pathData="M110,68h8v8h-8zM119,68h8v8h-8zM128,68h8v8h-8zM110,77h8v8h-8zM128,77h8v8h-8zM110,86h8v8h-8zM128,86h8v8h-8zM110,95h8v8h-8zM128,95h8v8h-8zM110,104h8v8h-8zM119,104h8v8h-8zM128,104h8v8h-8z" />
+    <!-- C -->
+    <path android:fillColor="#00D040" android:pathData="M146,68h8v8h-8zM155,68h8v8h-8zM164,68h8v8h-8zM146,77h8v8h-8zM146,86h8v8h-8zM146,95h8v8h-8zM146,104h8v8h-8zM155,104h8v8h-8zM164,104h8v8h-8z" />
+    <!-- K -->
+    <path android:fillColor="#F02020" android:pathData="M182,68h8v8h-8zM200,68h8v8h-8zM182,77h8v8h-8zM200,77h8v8h-8zM182,86h8v8h-8zM191,86h8v8h-8zM182,95h8v8h-8zM200,95h8v8h-8zM182,104h8v8h-8zM200,104h8v8h-8z" />
+    <!-- L -->
+    <path android:fillColor="#2050F0" android:pathData="M218,68h8v8h-8zM218,77h8v8h-8zM218,86h8v8h-8zM218,95h8v8h-8zM218,104h8v8h-8zM227,104h8v8h-8zM236,104h8v8h-8z" />
+    <!-- Y -->
+    <path android:fillColor="#F08C00" android:pathData="M254,68h8v8h-8zM272,68h8v8h-8zM254,77h8v8h-8zM272,77h8v8h-8zM254,86h8v8h-8zM263,86h8v8h-8zM272,86h8v8h-8zM263,95h8v8h-8zM263,104h8v8h-8z" />
+</vector>

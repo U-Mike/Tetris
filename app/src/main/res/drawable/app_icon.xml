@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Blockly-Icon für Android < 8 (z. B. Fire OS 6). Ab Android 8: drawable-anydpi-v26/app_icon.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- abgerundetes Quadrat mit Rahmen -->
+    <path android:fillColor="#5C6BC0" android:pathData="M28,16h52a12,12 0,0 1,12 12v52a12,12 0,0 1,-12 12h-52a12,12 0,0 1,-12 -12v-52a12,12 0,0 1,12 -12z" />
+    <path android:fillColor="#12121C" android:pathData="M29,18h50a11,11 0,0 1,11 11v50a11,11 0,0 1,-11 11h-50a11,11 0,0 1,-11 -11v-50a11,11 0,0 1,11 -11z" />
+    <!-- B aus Spielsteinen -->
+    <path android:fillColor="#00C8E6" android:pathData="M32,27h10v10h-10zM32,38h10v10h-10zM32,49h10v10h-10zM32,60h10v10h-10zM32,71h10v10h-10z" />
+    <path android:fillColor="#F08C00" android:pathData="M43,27h10v10h-10zM54,27h10v10h-10zM65,38h10v10h-10z" />
+    <path android:fillColor="#F0D000" android:pathData="M43,49h10v10h-10zM54,49h10v10h-10z" />
+    <path android:fillColor="#A000F0" android:pathData="M65,60h10v10h-10zM43,71h10v10h-10zM54,71h10v10h-10z" />
+    <path android:fillColor="#59FFFFFF"
+        android:pathData="M32,27h32v2h-32zM65,38h10v2h-10zM32,38h10v2h-10zM32,49h32v2h-32zM32,60h10v2h-10zM65,60h10v2h-10zM32,71h32v2h-32z" />
+    <path android:fillColor="#40000000"
+        android:pathData="M32,79h32v2h-32zM65,46h10v2h-10zM65,68h10v2h-10zM43,57h21v2h-21z" />
+</vector>

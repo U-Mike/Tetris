@@ -1,0 +1,8 @@
+<resources>
+    <!-- Vollbild-Spieltheme ohne ActionBar; gezeichnet wird alles per Canvas. -->
+    <style name="Theme.Tetris" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+</resources>
