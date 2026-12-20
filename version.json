@@ -1,0 +1,6 @@
+{
+  "versionCode": 509613,
+  "versionName": "1.1.6",
+  "apk": "https://github.com/U-Mike/Tetris/releases/download/v1.1.6/Blockly.apk",
+  "notes": "Update-Funktion: neue Versionen direkt im Spiel laden und installieren (Einstellungen → Update)"
+}
