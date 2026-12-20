@@ -60,14 +60,17 @@ jobs:
           [ -z "$KEYSTORE_BASE64" ] && missing="$missing KEYSTORE_BASE64"
           [ -z "$KEYSTORE_PROPERTIES" ] && missing="$missing KEYSTORE_PROPERTIES"
           if [ -n "$missing" ]; then
+            # trotzdem (unsigniert) bauen, damit Fehler im Code sichtbar werden – veröffentlicht wird so nichts
             {
               echo "Fehlende Repository-Secrets:$missing"
               echo "(Repo → Settings → Secrets and variables → Actions → Reiter „Secrets“ → „New repository secret“)"
               [ "$VAR_B64" = "true" ] && echo "KEYSTORE_BASE64 liegt unter „Variables“ statt unter „Secrets“."
               [ "$VAR_PROPS" = "true" ] && echo "KEYSTORE_PROPERTIES liegt unter „Variables“ statt unter „Secrets“."
               true
-            } | tee build.log
-            exit 1
+            } > "$RUNNER_TEMP/no-key.txt"
+            cat "$RUNNER_TEMP/no-key.txt"
+            echo "NO_KEY=1" >> "$GITHUB_ENV"
+            exit 0
           fi
           mkdir -p signing
           printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n\t ' | base64 -d > signing/release.jks 2>/dev/null \
@@ -86,6 +89,7 @@ jobs:
           ./gradlew --no-daemon --console=plain assembleRelease 2>&1 | tee build.log
 
       - name: Release-Dateien vorbereiten
+        if: env.NO_KEY != '1'
         run: |
           APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
           cp "$APK" Blockly.apk
@@ -99,6 +103,7 @@ jobs:
           cat version.json
 
       - name: Release veröffentlichen
+        if: env.NO_KEY != '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -110,6 +115,13 @@ jobs:
           gh release list --limit 100 --json tagName,createdAt \
             --jq 'sort_by(.createdAt) | reverse | .[5:][].tagName' \
             | xargs -r -n1 gh release delete --cleanup-tag -y
+
+      - name: Ohne Schlüssel kein Release
+        if: env.NO_KEY == '1'
+        run: |
+          echo "---- Bau ohne Signierschlüssel: nichts veröffentlicht ----" | tee -a build.log
+          tee -a build.log < "$RUNNER_TEMP/no-key.txt"
+          exit 1
 
       # Protokoll in den Branch "ci-log" – so lässt es sich auch ohne Zugriff auf die Actions-Seite lesen
       - name: Protokoll sichern
